@@ -1,0 +1,50 @@
+version: "3.9"
+services:
+  pg18_pub:
+    image: postgres:18
+    container_name: pg18_pub
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: pubpass
+      POSTGRES_DB: analytics
+    command:
+      - "postgres"
+      - "-c"
+      - "wal_level=logical"
+      - "-c"
+      - "max_wal_senders=16"
+      - "-c"
+      - "max_replication_slots=16"
+      - "-c"
+      - "idle_replication_slot_timeout=15min"
+      - "-c"
+      - "shared_buffers=2GB"
+      - "-c"
+      - "work_mem=64MB"
+      - "-c"
+      - "max_parallel_workers=8"
+      - "-c"
+      - "max_parallel_workers_per_gather=4"
+    volumes:
+      - pubdata:/var/lib/postgresql/data
+
+  pg18_sub:
+    image: postgres:18
+    container_name: pg18_sub
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: subpass
+      POSTGRES_DB: analytics
+    command:
+      - "postgres"
+    volumes:
+      - subdata:/var/lib/postgresql/data
+
+volumes:
+  pubdata:
+  subdata:
+ 
